@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Absensi Pegawai | Vayu Jala Prana</title>
+<style>
+:root{--teks:#1f2d25;--redup:#587064;--hijau:#3f7d5c;--muda:#dcefe2;--garis:#cfe0d5}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",sans-serif;color:var(--teks);background:linear-gradient(160deg,#e9f6ed,#c5e2cf) fixed;min-height:100vh;padding-bottom:130px}
+nav,.jendela,.dock{background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid #fff;box-shadow:0 12px 32px rgba(31,70,48,.14)}
+nav{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px clamp(12px,3vw,32px)}
+.merek,.akun{display:flex;align-items:center;gap:10px}
+.merek img,.foto{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--muda)}
+.foto{display:grid;place-items:center;font-weight:600;overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:cover}
+.akun small{display:block;color:var(--redup)}
+.jendela{width:min(1000px,100% - 24px);margin:24px auto;border-radius:14px;overflow:hidden}
+.bar{display:flex;gap:8px;padding:12px 14px;border-bottom:1px solid var(--garis)}
+.bar i{width:12px;height:12px;border-radius:50%;background:#ff5f57}
+.bar i:nth-child(2){background:#febc2e}
+.bar i:nth-child(3){background:#28c840}
+.isi{padding:clamp(16px,3vw,28px)}
+h1{font-size:1.4rem;margin-bottom:16px}
+.kisi{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.kartu{background:var(--muda);border-radius:12px;padding:16px}
+.profil{background:#fff;border:1px solid var(--garis);border-radius:14px;overflow:hidden;margin-bottom:16px}
+.profil img{display:block;width:100%;height:clamp(160px,32vw,300px);object-fit:cover}
+.profil div{padding:16px}
+.profil p{color:var(--redup);margin-top:4px}
+.kartu b{display:block;font-size:2rem}
+label{display:block;font-size:.85rem;color:var(--redup)}
+input,select{width:100%;height:40px;margin-top:4px;padding:0 10px;font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid var(--garis);border-radius:8px}
+button{font:inherit;cursor:pointer}
+.tombol{height:40px;padding:0 18px;border:0;border-radius:8px;background:var(--hijau);color:#fff;font-weight:600;align-self:end}
+.hapus{border:0;background:none;color:#a5362b}
+.gulir{overflow-x:auto;background:#fff;border-radius:10px}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--garis)}
+.pesan{color:var(--hijau);min-height:1.4em;margin-top:10px}
+.dock{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:4px;max-width:calc(100% - 16px);overflow-x:auto;padding:8px;border-radius:22px}
+.dock button:disabled{opacity:.45;cursor:default}
+.dock button{flex:none;width:80px;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:inherit;font-size:.68rem;line-height:1.2}
+.dock span{width:48px;height:48px;display:grid;place-items:center;font-size:24px;border-radius:13px;background:linear-gradient(#fff,var(--muda));box-shadow:0 2px 6px rgba(31,70,48,.2);transition:transform .15s}
+.dock button:hover span{transform:translateY(-4px) scale(1.08)}
+.dock button[aria-current] span{background:var(--hijau)}
+:focus-visible{outline:3px solid var(--hijau);outline-offset:2px}
+@media (max-width:600px){.merek b{font-size:.85rem}.akun .info{font-size:.75rem}.dock button{width:68px}}
+.dock .menuhp,.latar{display:none}
+@media (max-width:600px),(max-height:500px) and (max-width:950px){
+.dock{width:calc(100% - 24px);justify-content:space-around}
+.dock .lain{display:none}
+.dock .menuhp{display:flex}
+.latar{display:block;position:fixed;inset:0;z-index:10;background:rgba(20,40,28,.4);visibility:hidden;opacity:0;transition:.25s}
+.lembar{position:absolute;left:0;right:0;bottom:0;max-height:80%;overflow-y:auto;padding:10px 16px calc(24px + env(safe-area-inset-bottom));background:#f4faf6;border-radius:22px 22px 0 0;transform:translateY(100%);transition:transform .25s}
+.latar.terbuka{visibility:visible;opacity:1}
+.latar.terbuka .lembar{transform:none}
+.pegangan{display:block;width:44px;height:5px;margin:0 auto 16px;border:0;border-radius:3px;background:#9db8a7}
+.petak{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:16px 6px}
+.petak button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:inherit;font-size:.75rem}
+.petak span{width:56px;height:56px;display:grid;place-items:center;font-size:28px;border-radius:15px;background:var(--muda)}
+.petak button[aria-current] span{background:var(--hijau)}
+}
+.dock button{border-radius:14px;padding:4px 0;transition:background .2s,color .2s}
+.petak button{border-radius:14px;padding:8px 0;transition:background .2s}
+.petak span{transition:transform .2s,box-shadow .2s}
+.dock button:hover,.dock button:focus-visible{background:var(--muda);color:var(--hijau);font-weight:600}
+.dock button:hover span{transform:translateY(-4px) scale(1.12);box-shadow:0 8px 16px rgba(31,70,48,.3)}
+.petak button:hover,.petak button:focus-visible{background:#cde9d6}
+.petak button:hover span{transform:scale(1.1);box-shadow:0 6px 16px rgba(31,70,48,.25)}
+.latar{background:rgba(31,70,48,.2);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.lembar{background:#e3f4e8;color:var(--teks)}
+.petak span{background:#fff}
+.pegangan{background:#9db8a7}
+fieldset{border:0;min-width:0;margin-bottom:24px}
+legend{font-weight:600;margin-bottom:12px}
+.data{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+.penuh{grid-column:1/-1}
+textarea{display:block;width:100%;margin-top:4px;padding:8px 10px;font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid var(--garis);border-radius:8px;resize:vertical}
+input[type=file]{height:auto;padding:8px}
+.riwayat{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--garis)}
+.riwayat .hapus{grid-column:1/-1;justify-self:start}
+.riwayat .hapus[hidden]{display:none}
+.sandi{position:relative}
+.sandi input{padding-right:46px}
+.sandi button{position:absolute;right:2px;bottom:2px;width:40px;height:36px;display:grid;place-items:center;border:0;border-radius:6px;background:none;color:var(--redup)}
+.sandi .coret{display:none}
+.sandi [aria-pressed=true] .coret{display:inline}
+.pilihtanggal{display:flex;justify-content:space-between;align-items:center;width:100%;height:40px;margin-top:4px;padding:0 10px;font-size:16px;color:var(--teks);background:#fff;border:1px solid var(--garis);border-radius:8px}
+.modal{margin:auto;width:min(380px,100% - 24px);padding:24px;border:1px solid #fff;border-radius:20px;background:#f4faf6;color:var(--teks);text-align:center;box-shadow:0 24px 60px rgba(20,40,28,.35)}
+.modal::backdrop{background:rgba(20,40,28,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modal[open]{animation:muncul .2s ease-out}
+@keyframes muncul{from{opacity:0;transform:scale(.92)}}
+@media (prefers-reduced-motion:reduce){.modal[open]{animation:none}}
+.modal h2{font-size:1.1rem;margin-bottom:8px}
+.modal p{color:var(--redup);margin-bottom:20px}
+.tanda{width:72px;height:72px;margin:0 auto 14px;display:grid;place-items:center;font-size:36px;border-radius:50%;background:#fde8e6}
+.tombol.bahaya{background:#a5362b}
+.kalender{width:min(350px,100% - 16px);padding:16px}
+.kepala{display:flex;gap:6px;margin-bottom:12px}
+.kepala select{margin:0}
+.kepala button{flex:none;width:40px;border:0;border-radius:8px;background:var(--muda);color:var(--hijau);font-size:1.4rem}
+.kepala button:disabled{opacity:.35}
+.hari{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px;font-size:.75rem;color:var(--redup)}
+.hari button{aspect-ratio:1;border:0;border-radius:50%;background:none;color:var(--teks);font-size:.9rem}
+.hari button:hover:enabled{background:var(--muda)}
+.hari button.kini{box-shadow:inset 0 0 0 2px var(--hijau)}
+.hari button[aria-pressed=true]{background:var(--hijau);color:#fff;font-weight:600}
+.hari button:disabled{opacity:.3;cursor:default}
+#tanggalan{margin-bottom:12px}
+.pratinjau{display:block;max-width:100%;max-height:180px;margin-top:8px;border-radius:10px}
+.pratinjau[hidden]{display:none}
+.aksi{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.aksi button{width:100%;height:44px;font-weight:600}
+.batal{height:40px;padding:0 18px;border:1px solid var(--garis);border-radius:8px;background:#fff;color:inherit}
+.alat{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.alat input{flex:1;min-width:180px;margin:0}
+.alat .tombol{align-self:center}
+td img,td .inisial{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--muda);display:grid;place-items:center;font-weight:600}
+.sandi{position:relative}
+.sandi input{padding-right:46px}
+.sandi button{position:absolute;right:2px;bottom:2px;width:40px;height:36px;display:grid;place-items:center;border:0;border-radius:6px;background:none;color:var(--redup)}
+.sandi .coret{display:none}
+.sandi [aria-pressed=true] .coret{display:inline}
+.pilihtanggal{display:flex;justify-content:space-between;align-items:center;width:100%;height:40px;margin-top:4px;padding:0 10px;font-size:16px;color:var(--teks);background:#fff;border:1px solid var(--garis);border-radius:8px}
+.modal{margin:auto;width:min(380px,100% - 24px);padding:24px;border:1px solid #fff;border-radius:20px;background:#f4faf6;color:var(--teks);text-align:center;box-shadow:0 24px 60px rgba(20,40,28,.35)}
+.modal::backdrop{background:rgba(20,40,28,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modal[open]{animation:muncul .2s ease-out}
+@keyframes muncul{from{opacity:0;transform:scale(.92)}}
+@media (prefers-reduced-motion:reduce){.modal[open]{animation:none}}
+.modal h2{font-size:1.1rem;margin-bottom:8px}
+.modal p{color:var(--redup);margin-bottom:20px}
+.tanda{width:72px;height:72px;margin:0 auto 14px;display:grid;place-items:center;font-size:36px;border-radius:50%;background:#fde8e6}
+.tombol.bahaya{background:#a5362b}
+.kalender{width:min(350px,100% - 16px);padding:16px}
+.kepala{display:flex;gap:6px;margin-bottom:12px}
+.kepala select{margin:0}
+.kepala button{flex:none;width:40px;border:0;border-radius:8px;background:var(--muda);color:var(--hijau);font-size:1.4rem}
+.kepala button:disabled{opacity:.35}
+.hari{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px;font-size:.75rem;color:var(--redup)}
+.hari button{aspect-ratio:1;border:0;border-radius:50%;background:none;color:var(--teks);font-size:.9rem}
+.hari button:hover:enabled{background:var(--muda)}
+.hari button.kini{box-shadow:inset 0 0 0 2px var(--hijau)}
+.hari button[aria-pressed=true]{background:var(--hijau);color:#fff;font-weight:600}
+.hari button:disabled{opacity:.3;cursor:default}
+#tanggalan{margin-bottom:12px}
+.ikon{position:relative;display:inline-grid;place-items:center;width:36px;height:36px;margin-right:6px;border:0;border-radius:10px;vertical-align:middle;background:var(--muda);color:var(--hijau);transition:background .2s,color .2s}
+.ikon.hapus{background:#fde8e6;color:#a5362b}
+.ikon:hover,.ikon:focus-visible{background:var(--hijau);color:#fff}
+.ikon.hapus:hover,.ikon.hapus:focus-visible{background:#a5362b;color:#fff}
+#tooltip{position:fixed;z-index:20;padding:6px 11px;border-radius:8px;background:var(--teks);color:#fff;font-size:.75rem;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:0 6px 16px rgba(20,40,28,.3);opacity:0;visibility:hidden;transform:translate(-50%,calc(-100% + 5px));transition:opacity .18s,transform .18s,visibility .18s}
+#tooltip::after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--teks)}
+#tooltip.tampil{opacity:1;visibility:visible;transform:translate(-50%,-100%)}
+.lewat{color:#a5362b;font-weight:600}
+.ubah{border:0;background:none;color:var(--hijau);font-weight:600;margin-right:10px}
+.modal.lebar{width:min(760px,100% - 16px);max-height:90vh;max-height:90dvh;overflow-y:auto;text-align:left}
+.modal.lebar h2{margin-bottom:16px}
+.riwayat{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.salah{color:#a5362b!important;margin:10px 0 0!important}
+.salah:empty{display:none}
+@media print{.alat,.aksibaris{display:none}nav,.dock,.latar,.bar,.takcetak{display:none}body{background:#fff;padding:0}.jendela{box-shadow:none;border:0;width:100%}}
+.jam{background:#fff;border:1px solid var(--garis);border-radius:18px;padding:16px;text-align:center}
+.jam legend{float:left;width:100%;font-weight:600;margin-bottom:12px}
+.angka{clear:both;display:flex;justify-content:center;align-items:center;gap:8px;font-size:2.4rem;font-weight:700}
+.angka>div{display:grid;gap:6px}
+.angka button{width:76px;height:44px;border:0;border-radius:10px;background:var(--muda);color:var(--hijau);font-size:1rem}
+.angka button:hover{background:#c5e2cf}
+.angka input{width:76px;height:68px;margin:0;padding:0;text-align:center;font-size:2.4rem;font-weight:700;font-variant-numeric:tabular-nums;background:var(--hijau);color:#fff;border:0;border-radius:14px}
+.cepat{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
+.cepat button{min-height:36px;padding:0 12px;border:1px solid var(--garis);border-radius:18px;background:none;color:inherit;font-variant-numeric:tabular-nums}
+.cepat button[aria-pressed="true"]{background:var(--hijau);border-color:var(--hijau);color:#fff}
+.tombol:disabled{opacity:.5;cursor:default}
+.jam{margin:0}.cek{display:flex;align-items:center;gap:8px;font-size:1rem;margin:14px 0}.cek input{width:20px;height:20px;margin:0}
+.jam.mati{opacity:.4;pointer-events:none}
+</style>
+</head>
+<body>
+<nav>
+<div class="merek"><img src="logo.png" alt="Logo"><b>Vayu Jala Prana</b></div>
+<div class="akun"><div class="info"><b id="namaUser"></b><small id="roleUser"></small></div><div class="foto" id="foto"></div></div>
+</nav>
+<main class="jendela">
+<div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="isi">
+<h1>Absensi Pegawai</h1>
+<div class="alat"><input type="search" id="cari" placeholder="Cari tanggal, Id, nama, atau status" aria-label="Cari absensi"></div>
+<div class="gulir"><table><thead><tr><th>Tanggal</th><th>Id</th><th>Nama pegawai</th><th>Jam masuk</th><th>Jam pulang</th><th>Lembur</th><th>Status</th><th class="aksibaris">Aksi</th></tr></thead><tbody id="daftar"></tbody></table></div>
+<p class="pesan" id="pesan" role="status"></p>
+</div>
+</main>
+<dialog class="modal lebar" id="modal" aria-labelledby="judulModal">
+<form id="form">
+<h2 id="judulModal">Tambah absensi</h2>
+<div class="data" style="margin-bottom:14px">
+<label>Nama pegawai<select name="id_pegawai" required></select></label>
+<label>Id<input id="idTampil" readonly></label>
+<label>Tanggal<input name="tanggal" type="date" required></label>
+<label>Status<select name="status"><option>Hadir</option><option>Terlambat</option><option>Izin</option><option>Sakit</option><option>Cuti</option><option>Alpa</option></select></label>
+</div>
+<div class="data" id="pemilih"></div>
+<label class="cek"><input type="checkbox" id="sudahPulang">Pegawai sudah pulang</label>
+<fieldset style="margin-bottom:16px"><legend>Lembur</legend><div class="aksi"><label>Jam<input name="lembur_jam" type="number" min="0" max="23" step="1" required></label><label>Menit<input name="lembur_sisa" type="number" min="0" max="59" step="1" required></label></div></fieldset>
+<div class="aksi"><button type="button" class="batal" id="tutupModal">Batal</button><button class="tombol" id="simpan">Simpan</button></div>
+<p class="salah" id="salah" role="alert"></p>
+</form>
+</dialog>
+<dialog class="modal" id="modalHapus" aria-labelledby="judulHapus">
+<div class="tanda" aria-hidden="true">⚠️</div>
+<h2 id="judulHapus"></h2>
+<p>Data yang telah dihapus tidak dapat dipulihkan.</p>
+<div class="aksi"><button type="button" class="batal" id="batalHapus" autofocus>Batal</button><button type="button" class="tombol bahaya" id="yaHapus">Ya, Hapus</button></div>
+</dialog>
+<div id="tooltip" aria-hidden="true"></div>
+<div class="dock" id="dock">
+<button type="button" id="keBeranda"><span aria-hidden="true">🏠</span>Beranda</button>
+<button type="button" id="tambah"><span aria-hidden="true">➕</span>+ Absensi</button>
+<button type="button" id="eksporPdf"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#a5362b" stroke-width="1.6" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/><text x="12.5" y="17.5" font-size="5.5" font-weight="700" text-anchor="middle" fill="#a5362b" stroke="none">PDF</text></svg></span>Ekspor PDF</button>
+<button type="button" id="eksporQr"><span aria-hidden="true">🔳</span>Export QR Code Absensi</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script>
+const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const buat = (tag, isi = "", kelas = "") => Object.assign(document.createElement(tag), { textContent: isi, className: kelas });
+
+const nama = baca("namaUser", "Admin Utama");
+document.getElementById("namaUser").textContent = nama;
+document.getElementById("roleUser").textContent = "Administrator";
+const foto = document.getElementById("foto");
+const gambar = new Image();
+gambar.alt = "Foto " + nama;
+gambar.onload = () => foto.replaceChildren(gambar);
+foto.textContent = nama[0];
+gambar.src = "user.png";
+
+async function supabase(jalur, opsi = {}) {
+  const res = await fetch(SUPABASE_URL + jalur, {
+    ...opsi,
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY, ...opsi.headers }
+  });
+  const hasil = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(hasil?.message || "Kode " + res.status);
+  return hasil;
+}
+
+
+
+const el = id => document.getElementById(id);
+const form = el("form"), pesan = el("pesan"), modal = el("modal");
+let data = [], pegawai = [], aturan = { jam_masuk: "08:00", jam_pulang: "16:00", toleransi_menit: 30 }, diubah = null, akanDihapus = null;
+const iso = d => d.toLocaleDateString("en-CA");
+const teksTanggal = v => new Date(v + "T00:00").toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+const jam = v => v ? v.slice(0, 5) : "-";
+const menit = v => { const [j, m] = v.split(":").map(Number); return j * 60 + m; };
+const durasi = n => n ? (n >= 60 ? Math.floor(n / 60) + " jam " : "") + (n % 60 ? n % 60 + " menit" : "") : "-";
+const bekerja = () => ["Hadir", "Terlambat"].includes(form.elements.status.value);
+
+const pilihanCepat = { "Jam Masuk": ["07:00", "08:00", "09:00"], "Jam Pulang": ["15:00", "16:00", "17:00"] };
+
+function pemilihJam([judul, , awal]) {
+  const kotak = buat("fieldset", "", "jam"), angka = buat("div", "", "angka"), cepat = buat("div", "", "cepat");
+  const asli = Object.assign(buat("input"), { type: "hidden", name: judul });
+  const dua = n => String(n).padStart(2, "0");
+  let j = 0, m = 0;
+  const atur = nilai => {
+    [j, m] = nilai.split(":").map(Number);
+    asli.value = dua(j) + ":" + dua(m);
+    kolomJam.value = dua(j);
+    kolomMenit.value = dua(m);
+    [...cepat.children].forEach(b => b.setAttribute("aria-pressed", b.textContent === asli.value));
+    kotak.berubah?.();
+  };
+  function bagian(nama, maks, langkah, ambil, pasang) {
+    const wadah = buat("div");
+    const input = Object.assign(buat("input"), { type: "text", inputMode: "numeric", maxLength: 2, ariaLabel: nama + " " + judul });
+    const geser = d => pasang((ambil() + d + maks + 1) % (maks + 1));
+    const tombol = (teks, d, aksi) => Object.assign(buat("button", teks), { type: "button", ariaLabel: aksi + " " + nama + " " + judul, onclick: () => geser(d) });
+    input.onfocus = () => input.select();
+    input.onchange = () => pasang(Math.min(maks, parseInt(input.value, 10) || 0));
+    input.onkeydown = e => {
+      if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+      e.preventDefault();
+      geser(e.key === "ArrowUp" ? 1 : -1);
+    };
+    wadah.append(tombol("▲", langkah, "Tambah"), input, tombol("▼", -langkah, "Kurangi"));
+    angka.append(wadah);
+    return input;
+  }
+  const kolomJam = bagian("jam", 23, 1, () => j, v => atur(v + ":" + m));
+  angka.append(buat("span", ":"));
+  const kolomMenit = bagian("menit", 59, 5, () => m, v => atur(j + ":" + v));
+  (pilihanCepat[judul] || []).forEach(w => cepat.append(Object.assign(buat("button", w), { type: "button", onclick: () => atur(w) })));
+  kotak.append(buat("legend", judul), angka, cepat, asli);
+  kotak.atur = atur;
+  atur(awal);
+  return kotak;
+}
+
+const jamMasuk = pemilihJam(["Jam Masuk", "time", "08:00"]), jamPulang = pemilihJam(["Jam Pulang", "time", "16:00"]);
+el("pemilih").append(jamMasuk, jamPulang);
+
+// Status dan lembur dihitung dari Pengaturan Jam Kerja, tetap bisa diubah manual
+function segarkan() {
+  const kerja = bekerja();
+  el("sudahPulang").disabled = !kerja;
+  [[jamMasuk, kerja], [jamPulang, kerja]].forEach(([k, aktif]) => {
+    k.classList.toggle("mati", !aktif);
+    k.disabled = !aktif;
+  });
+}
+const isiLembur = n => { form.elements.lembur_jam.value = Math.floor(n / 60); form.elements.lembur_sisa.value = n % 60; };
+function hitungLembur() {
+  isiLembur(bekerja() && el("sudahPulang").checked ? Math.max(0, menit(form.elements["Jam Pulang"].value) - menit(aturan.jam_pulang)) : 0);
+}
+jamMasuk.berubah = () => {
+  if (bekerja()) form.elements.status.value = menit(form.elements["Jam Masuk"].value) > menit(aturan.jam_masuk) + aturan.toleransi_menit ? "Terlambat" : "Hadir";
+};
+jamPulang.berubah = () => {
+  if (bekerja()) el("sudahPulang").checked = true;
+  hitungLembur();
+};
+form.elements.status.onchange = el("sudahPulang").onchange = () => { segarkan(); hitungLembur(); };
+form.elements.id_pegawai.onchange = e => el("idTampil").value = e.target.value;
+
+const PENSIL = '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>';
+const SAMPAH = '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>';
+// Tooltip diletakkan di luar tabel agar tidak terpotong
+const tooltip = document.getElementById("tooltip");
+const tutupTooltip = () => tooltip.classList.remove("tampil");
+function bukaTooltip(tombol) {
+  const kotak = tombol.getBoundingClientRect();
+  tooltip.textContent = tombol.dataset.tip;
+  tooltip.style.left = kotak.left + kotak.width / 2 + "px";
+  tooltip.style.top = kotak.top - 9 + "px";
+  tooltip.classList.add("tampil");
+}
+addEventListener("scroll", tutupTooltip, true);
+addEventListener("resize", tutupTooltip);
+function tombolAksi(nama, kelas, ikon) {
+  const tombol = buat("button", "", "ikon " + kelas);
+  tombol.type = "button";
+  tombol.dataset.tip = nama;
+  tombol.setAttribute("aria-label", nama);
+  tombol.innerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ikon + '</svg>';
+  tombol.onmouseenter = tombol.onfocus = () => bukaTooltip(tombol);
+  tombol.onmouseleave = tombol.onblur = tutupTooltip;
+  tombol.addEventListener("click", tutupTooltip);
+  return tombol;
+}
+const tersaring = () => data.filter(d => [d.tanggal, teksTanggal(d.tanggal), d.id_pegawai, d.nama_pegawai, d.status].join(" ").toLowerCase().includes(el("cari").value.toLowerCase()));
+function tampilDaftar() {
+  const cocok = tersaring();
+  el("daftar").replaceChildren(...cocok.map(d => {
+    const tr = buat("tr"), sel = buat("td", "", "aksibaris"), ubah = tombolAksi("Ubah", "ubah", PENSIL), hapus = tombolAksi("Hapus", "hapus", SAMPAH);
+    tr.append(...[teksTanggal(d.tanggal), d.id_pegawai, d.nama_pegawai, jam(d.jam_masuk), jam(d.jam_pulang), durasi(d.lembur_menit), d.status].map(v => buat("td", v)));
+    if (d.status === "Terlambat") tr.lastChild.className = "lewat";
+    ubah.onclick = () => bukaForm(d);
+    hapus.onclick = () => {
+      akanDihapus = d;
+      el("judulHapus").textContent = "Hapus absensi " + d.nama_pegawai + "?";
+      el("modalHapus").showModal();
+    };
+    sel.append(ubah, hapus);
+    tr.append(sel);
+    return tr;
+  }));
+  if (!cocok.length) {
+    const tr = buat("tr");
+    tr.append(Object.assign(buat("td", data.length ? "Tidak ada data yang cocok." : "Belum ada absensi. Tekan + Absensi di bawah untuk menambahkan."), { colSpan: 8 }));
+    el("daftar").append(tr);
+  }
+}
+el("cari").oninput = tampilDaftar;
+
+async function muat() {
+  pesan.textContent = "Memuat data...";
+  el("tambah").disabled = el("eksporPdf").disabled = true;
+  try {
+    const [absen, orang, [atur]] = await Promise.all([
+      supabase("/rest/v1/absensi?select=*&order=tanggal.desc,id_pegawai"),
+      supabase("/rest/v1/pegawai?select=id,nama&order=nama"),
+      supabase("/rest/v1/pengaturan_jam_kerja?id=eq.1&select=*")
+    ]);
+    data = absen;
+    pegawai = orang;
+    if (atur) aturan = atur;
+    el("tambah").disabled = el("eksporPdf").disabled = false;
+    pesan.textContent = pegawai.length ? "" : "Belum ada pegawai. Tambahkan dulu di Data Pegawai.";
+    try { localStorage.setItem("Jumlah Absensi", data.length); } catch {}
+    tampilDaftar();
+    return true;
+  } catch (e) {
+    pesan.textContent = "Gagal memuat data: " + e.message + ". Muat ulang halaman.";
+    return false;
+  }
+}
+
+function bukaForm(d) {
+  diubah = d || null;
+  form.reset();
+  const pilihan = pegawai.map(p => new Option(p.nama, p.id));
+  if (d && !pegawai.some(p => p.id === d.id_pegawai)) pilihan.push(new Option(d.nama_pegawai, d.id_pegawai));
+  form.elements.id_pegawai.replaceChildren(new Option("Pilih", ""), ...pilihan);
+  form.elements.id_pegawai.value = el("idTampil").value = d?.id_pegawai || "";
+  form.elements.tanggal.value = d?.tanggal || iso(new Date());
+  el("sudahPulang").checked = !!d?.jam_pulang;
+  form.elements.status.value = "Hadir";
+  jamMasuk.atur(jam(d?.jam_masuk || aturan.jam_masuk));
+  jamPulang.atur(jam(d?.jam_pulang || aturan.jam_pulang));
+  if (d) form.elements.status.value = d.status;
+  el("sudahPulang").checked = !!d?.jam_pulang;
+  if (d) isiLembur(d.lembur_menit);
+  else hitungLembur();
+  segarkan();
+  el("judulModal").textContent = d ? "Ubah absensi" : "Tambah absensi";
+  el("simpan").textContent = d ? "Update Data" : "Simpan";
+  el("salah").textContent = "";
+  modal.showModal();
+  modal.scrollTop = 0;
+}
+el("tambah").onclick = () => bukaForm();
+el("tutupModal").onclick = () => modal.close();
+
+form.onsubmit = async e => {
+  e.preventDefault();
+  const f = form.elements, pilih = f.id_pegawai, kerja = bekerja();
+  const isian = {
+    id_pegawai: pilih.value,
+    nama_pegawai: pilih.selectedOptions[0].text,
+    tanggal: f.tanggal.value,
+    jam_masuk: kerja ? f["Jam Masuk"].value : null,
+    jam_pulang: kerja && el("sudahPulang").checked ? f["Jam Pulang"].value : null,
+    lembur_menit: kerja ? Number(f.lembur_jam.value) * 60 + Number(f.lembur_sisa.value) : 0,
+    status: f.status.value
+  };
+  el("simpan").disabled = true;
+  try {
+    await supabase("/rest/v1/absensi" + (diubah ? "?id=eq." + diubah.id : ""), {
+      method: diubah ? "PATCH" : "POST",
+      headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+      body: JSON.stringify(isian)
+    });
+    const sukses = diubah ? "Absensi diperbarui." : "Absensi ditambahkan.";
+    modal.close();
+    if (await muat()) pesan.textContent = sukses;
+  } catch (e) {
+    el("salah").textContent = "Gagal menyimpan: " + (e.message.includes("duplicate") ? "Pegawai ini sudah diabsen pada tanggal tersebut." : e.message);
+  }
+  el("simpan").disabled = false;
+};
+
+el("batalHapus").onclick = () => el("modalHapus").close();
+el("yaHapus").onclick = async () => {
+  el("modalHapus").close();
+  try {
+    await supabase("/rest/v1/absensi?id=eq." + akanDihapus.id, { method: "DELETE", headers: { Prefer: "return=representation" } });
+    if (await muat()) pesan.textContent = "Absensi dihapus.";
+  } catch (e) {
+    pesan.textContent = "Gagal menghapus: " + e.message;
+  }
+};
+
+el("keBeranda").onclick = () => location.href = "adminutama.html";
+
+async function gambarKeData(url) {
+  const gambar = new Image();
+  gambar.crossOrigin = "anonymous";
+  gambar.src = url;
+  await gambar.decode();
+  const kanvas = document.createElement("canvas");
+  const skala = Math.min(1, 300 / Math.max(gambar.naturalWidth, gambar.naturalHeight));
+  kanvas.width = gambar.naturalWidth * skala;
+  kanvas.height = gambar.naturalHeight * skala;
+  kanvas.getContext("2d").drawImage(gambar, 0, 0, kanvas.width, kanvas.height);
+  return { data: kanvas.toDataURL("image/png"), rasio: kanvas.width / kanvas.height };
+}
+
+async function eksporPDF() {
+  const tombol = el("eksporPdf");
+  tombol.disabled = true;
+  pesan.textContent = "Menyiapkan PDF...";
+  try {
+    if (!window.jspdf) throw new Error("pustaka PDF tidak termuat, periksa koneksi internet");
+    const [klinik] = await supabase("/rest/v1/profil_klinik?id=eq.1&select=nama_klinik,slogan,nomor_izin,alamat,kota,provinsi,kode_pos,telepon,email,situs_web,logo_url");
+    if (!klinik) throw new Error("isi dan simpan Profil Klinik terlebih dahulu");
+    const pdf = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const lebar = pdf.internal.pageSize.getWidth(), tengah = lebar / 2;
+
+    // Kop surat
+    try {
+      const logo = await gambarKeData(klinik.logo_url || "logo.png");
+      const w = logo.rasio >= 1 ? 26 : 26 * logo.rasio, h = w / logo.rasio;
+      pdf.addImage(logo.data, "PNG", 14, 10, w, h);
+    } catch {} // tanpa logo jika gambar gagal dimuat
+    let y = 15;
+    const baris = (teks, ukuran, gaya = "normal") => {
+      if (!teks) return;
+      pdf.setFont("helvetica", gaya).setFontSize(ukuran);
+      pdf.splitTextToSize(teks, lebar - 90).forEach(t => {
+        pdf.text(t, tengah, y, { align: "center" });
+        y += ukuran * 0.45;
+      });
+    };
+    baris(klinik.nama_klinik.toUpperCase(), 17, "bold");
+    baris(klinik.slogan, 10, "italic");
+    baris(klinik.nomor_izin && "Izin operasional: " + klinik.nomor_izin, 9);
+    baris([klinik.alamat, klinik.kota, klinik.provinsi, klinik.kode_pos].filter(Boolean).join(", "), 9);
+    baris([klinik.telepon && "Telp. " + klinik.telepon, klinik.email && "Email: " + klinik.email, klinik.situs_web].filter(Boolean).join("  |  "), 9);
+    y = Math.max(y, 38);
+    pdf.setLineWidth(0.9).line(14, y, lebar - 14, y);
+    pdf.setLineWidth(0.25).line(14, y + 1.4, lebar - 14, y + 1.4);
+    pdf.setFont("helvetica", "bold").setFontSize(13).text("DAFTAR ABSENSI PEGAWAI", tengah, y + 9, { align: "center" });
+
+    pdf.autoTable({
+      startY: y + 14,
+      margin: { left: 14, right: 14, bottom: 16 },
+      head: [["No", "Tanggal", "Id", "Nama pegawai", "Jam masuk", "Jam pulang", "Lembur", "Status"]],
+      body: tersaring().map((d, i) => [i + 1, teksTanggal(d.tanggal), d.id_pegawai, d.nama_pegawai, jam(d.jam_masuk), jam(d.jam_pulang), durasi(d.lembur_menit), d.status]),
+      theme: "grid",
+      styles: { fontSize: 9, cellPadding: 2.5, overflow: "linebreak", lineColor: [90, 110, 100], lineWidth: 0.2 },
+      headStyles: { fillColor: [63, 125, 92], lineColor: [90, 110, 100], lineWidth: 0.2 },
+      alternateRowStyles: { fillColor: [233, 246, 237] }
+    });
+
+    const halaman = pdf.getNumberOfPages();
+    for (let i = 1; i <= halaman; i++) {
+      pdf.setPage(i).setFont("helvetica", "normal").setFontSize(8);
+      const bawah = pdf.internal.pageSize.getHeight() - 8;
+      pdf.text("Dicetak " + teksTanggal(iso(new Date())), 14, bawah);
+      pdf.text("Halaman " + i + " dari " + halaman, lebar - 14, bawah, { align: "right" });
+    }
+    pdf.save("absensi-pegawai-" + iso(new Date()) + ".pdf");
+    pesan.textContent = "PDF sudah dibuat.";
+  } catch (e) {
+    pesan.textContent = "Gagal mengekspor PDF: " + e.message;
+  }
+  tombol.disabled = false;
+}
+el("eksporPdf").onclick = eksporPDF;
+
+el("eksporQr").onclick = async () => {
+  try {
+    if (!window.jspdf || !window.qrcode) throw new Error("pustaka QR/PDF tidak termuat, periksa koneksi internet");
+    const tautan = typeof ALAMAT_ABSENSI !== "undefined" ? ALAMAT_ABSENSI : new URL("absensipublik.html", location.href).href;
+    if (!/^https?:/.test(tautan) || /\/\/(localhost|127\.)/.test(tautan)) throw new Error("isi ALAMAT_ABSENSI di config.js dengan alamat online absensipublik.html");
+    const [klinik] = await supabase("/rest/v1/profil_klinik?id=eq.1&select=nama_klinik").catch(() => []);
+    const qr = qrcode(0, "M");
+    qr.addData(tautan);
+    qr.make();
+    const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+    const tulis = (teks, y, ukuran, gaya = "normal") => pdf.setFont("helvetica", gaya).setFontSize(ukuran).text(teks, 105, y, { align: "center", maxWidth: 180 });
+    tulis(klinik?.nama_klinik || "Vayu Jala Prana", 30, 20, "bold");
+    tulis("ABSENSI PEGAWAI", 45, 28, "bold");
+    pdf.addImage(qr.createDataURL(10, 40), "GIF", 40, 58, 130, 130);
+    tulis("Scan dengan kamera HP, isi Id Pegawai,", 204, 15);
+    tulis("lalu tekan Absen Masuk atau Absen Pulang.", 212, 15);
+    tulis(tautan, 232, 9);
+    pdf.save("qr-absensi.pdf");
+    pesan.textContent = "QR Code absensi sudah diekspor.";
+  } catch (e) {
+    pesan.textContent = "Gagal membuat QR: " + e.message + ".";
+  }
+};
+
+muat().then(berhasil => {
+  if (berhasil && location.hash === "#cetak") {
+    history.replaceState(null, "", location.pathname);
+    eksporPDF();
+  }
+});
+</script>
+</body>
+</html>

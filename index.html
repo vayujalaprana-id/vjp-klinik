@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Masuk | Vayu Jala Prana</title>
+<style>
+:root{--teks:#1d1d1f;--redup:#515154;--biru:#0066d6;--galat:#b3261e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",sans-serif;color:var(--teks);background:#1c3f60;min-height:100vh;min-height:100dvh;display:flex;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.mosaik{position:fixed;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:3px}
+.mosaik div{background-size:cover;background-position:center}
+.mosaik::after{content:"";position:fixed;inset:0;background:rgba(10,20,35,.55)}
+main{position:relative;margin:auto;width:100%;max-width:380px;background:rgba(246,246,248,.82);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid rgba(255,255,255,.6);border-radius:14px;box-shadow:0 30px 70px rgba(0,0,0,.4)}
+.bar{display:flex;gap:8px;padding:12px 14px}
+.bar i{width:12px;height:12px;border-radius:50%;background:#ff5f57}
+.bar i:nth-child(2){background:#febc2e}
+.bar i:nth-child(3){background:#28c840}
+.isi{padding:0 28px 20px}
+.logo{display:block;width:88px;height:88px;object-fit:cover;border-radius:50%;margin:0 auto 10px;background:#fff}
+h1{font-size:1.45rem;font-weight:600;text-align:center}
+.sub{text-align:center;color:var(--redup);font-size:.9rem;margin:2px 0 12px}
+label{display:block;font-size:.82rem;font-weight:500;margin:10px 0 4px}
+select,input{width:100%;height:42px;padding:0 10px;font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid #c7c7cc;border-radius:8px}
+select:disabled{opacity:.55}
+.sandi{position:relative}
+.sandi input{padding-right:76px}
+.lihat{position:absolute;right:4px;top:4px;height:34px;padding:0 10px;border:0;background:none;color:var(--biru);font:inherit;font-size:.85rem;cursor:pointer}
+.masuk{width:100%;height:42px;margin-top:18px;border:0;border-radius:8px;background:var(--biru);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.masuk:hover{background:#0056b8}
+:focus-visible{outline:3px solid rgba(0,102,214,.55);outline-offset:1px}
+.pesan{min-height:1.4em;margin-top:8px;text-align:center;font-size:.85rem;color:var(--galat)}
+.pesan.ok{color:var(--biru)}
+@media (orientation:portrait){.mosaik{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}}
+@media (min-width:600px) and (min-height:800px){main{max-width:420px}.isi{padding:0 36px 28px}.logo{width:104px;height:104px}}
+@media (max-width:360px){.isi{padding:0 18px 16px}h1{font-size:1.25rem}}
+@media (max-height:700px){.logo{width:60px;height:60px;margin-bottom:6px}.sub{margin-bottom:4px}label{margin-top:6px}select,input,.masuk{height:38px}.lihat{height:30px}.masuk{margin-top:12px}.isi{padding-bottom:10px}}
+.asli{display:none}
+.pilih{width:100%;min-height:42px;display:flex;align-items:center;gap:10px;padding:4px 10px;font:inherit;color:inherit;text-align:left;background:#fff;border:1px solid #c7c7cc;border-radius:8px;cursor:pointer}
+.pilih:disabled{opacity:.55;cursor:default}
+.pilih::after{content:"";margin-left:auto;width:7px;height:7px;border:solid var(--redup);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pilih[aria-expanded="true"]::after{transform:rotate(225deg)}
+#form{position:relative}
+.menu{position:absolute;left:0;right:0;z-index:5;margin-top:4px;padding:5px;max-height:220px;overflow-y:auto;background:#fff;border:1px solid #d1d1d6;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.menu button{width:100%;display:flex;align-items:center;gap:10px;padding:5px 6px;border:0;border-radius:6px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:var(--biru);color:#fff;outline:0}
+.menu button[aria-selected="true"]::after{content:"✓";margin-left:auto}
+.ikon{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:7px;font-size:15px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="mosaik" id="mosaik" aria-hidden="true"></div>
+<main>
+<div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="isi">
+<img class="logo" src="logo.png" alt="Logo Vayu Jala Prana">
+<h1>Vayu Jala Prana</h1>
+<p class="sub">Manajemen Klinik Kesehatan</p>
+<form id="form">
+<label for="jabatan">Pilih Jabatan</label>
+<select class="asli" id="jabatan" name="jabatan">
+<option value="">Pilih jabatan</option>
+</select>
+<label for="nama">Pilih Nama</label>
+<select class="asli" id="nama" name="nama" disabled>
+<option value="">Pilih jabatan dulu</option>
+</select>
+<label for="sandi">Password</label>
+<div class="sandi">
+<input type="password" id="sandi" name="password" autocomplete="current-password" required>
+<button type="button" class="lihat" id="lihat">Lihat</button>
+</div>
+<button type="submit" class="masuk">Masuk</button>
+<p class="pesan" id="pesan" role="status"></p>
+</form>
+</div>
+</main>
+<script>
+const pengguna = {
+  "Administrator": ["Admin Utama"],
+  "Dokter": ["dr. Andi Pratama", "dr. Sari Dewi"],
+  "Perawat": ["Rina Lestari", "Budi Santoso"],
+  "Customer Service": ["Maya Putri"],
+  "Apoteker": ["apt. Dian Kusuma"],
+  "Asisten Apoteker": ["Fajar Hidayat"],
+  "Kasir": ["Lina Marlina"],
+  "Staff": ["Agus Setiawan"],
+  "Manager Keuangan": ["Hendra Wijaya"],
+  "Owner": ["Pemilik Klinik"]
+};
+
+const $ = id => document.getElementById(id);
+const jabatan = $("jabatan"), nama = $("nama"), sandi = $("sandi"), pesan = $("pesan");
+
+Object.keys(pengguna).forEach(j => jabatan.add(new Option(j, j)));
+
+jabatan.addEventListener("change", () => {
+  const daftar = pengguna[jabatan.value] || [];
+  nama.length = 0;
+  nama.add(new Option(daftar.length ? "Pilih nama" : "Pilih jabatan dulu", ""));
+  daftar.forEach(n => nama.add(new Option(n, n)));
+  nama.disabled = !daftar.length;
+  pesan.textContent = "";
+});
+
+const ikon = {
+  "Administrator": ["🛠️", "#e5e5ea"],
+  "Dokter": ["🩺", "#d6ebff"],
+  "Perawat": ["💉", "#ffe0e6"],
+  "Customer Service": ["🎧", "#ece3ff"],
+  "Apoteker": ["💊", "#dcf5e3"],
+  "Asisten Apoteker": ["🧪", "#d8f3f1"],
+  "Kasir": ["💵", "#e6f4d7"],
+  "Staff": ["👥", "#fdeccf"],
+  "Manager Keuangan": ["📊", "#dfe6ff"],
+  "Owner": ["👑", "#fff2bf"]
+};
+
+function lencana(nilai) {
+  const el = document.createElement("span");
+  el.className = "ikon";
+  el.setAttribute("aria-hidden", "true");
+  const data = ikon[nilai];
+  const huruf = nilai.replace(/^(dr|apt)\.\s*/i, "").split(" ").map(k => k[0]).slice(0, 2).join("");
+  el.textContent = data ? data[0] : huruf || "👤";
+  el.style.background = data ? data[1] : "#dde7f3";
+  return el;
+}
+
+function teks(isi) {
+  const el = document.createElement("span");
+  el.textContent = isi;
+  return el;
+}
+
+function hias(select) {
+  const tombol = document.createElement("button");
+  const menu = document.createElement("div");
+  tombol.type = "button";
+  tombol.className = "pilih";
+  menu.className = "menu";
+  menu.setAttribute("role", "listbox");
+  select.after(tombol, menu);
+  const label = document.querySelector(`label[for="${select.id}"]`);
+  label.addEventListener("click", e => { e.preventDefault(); tombol.focus(); });
+
+  const buka = status => {
+    menu.hidden = !status;
+    tombol.setAttribute("aria-expanded", status);
+  };
+
+  const segarkan = () => {
+    const judul = select.options[select.selectedIndex].text;
+    tombol.disabled = select.disabled;
+    tombol.replaceChildren(lencana(select.value), teks(judul));
+    tombol.setAttribute("aria-label", `${label.textContent}: ${judul}`);
+    menu.replaceChildren(...[...select.options].filter(o => o.value).map(o => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.setAttribute("role", "option");
+      item.setAttribute("aria-selected", o.value === select.value);
+      item.append(lencana(o.value), teks(o.text));
+      item.addEventListener("click", () => {
+        select.value = o.value;
+        select.dispatchEvent(new Event("change"));
+        segarkan();
+        tombol.focus();
+      });
+      return item;
+    }));
+    buka(false);
+  };
+
+  tombol.addEventListener("click", () => {
+    const status = menu.hidden;
+    document.querySelectorAll(".menu").forEach(m => m.hidden = true);
+    document.querySelectorAll(".pilih").forEach(p => p.setAttribute("aria-expanded", false));
+    buka(status);
+  });
+
+  const tombolPanah = e => {
+    if (e.key === "Escape") { buka(false); tombol.focus(); return; }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    buka(true);
+    const item = [...menu.children];
+    const arah = e.key === "ArrowDown" ? 1 : -1;
+    const posisi = item.indexOf(document.activeElement);
+    const tujuan = posisi < 0 ? 0 : (posisi + arah + item.length) % item.length;
+    item[tujuan]?.focus();
+  };
+  tombol.addEventListener("keydown", tombolPanah);
+  menu.addEventListener("keydown", tombolPanah);
+
+  document.addEventListener("click", e => {
+    if (!tombol.contains(e.target) && !menu.contains(e.target) && e.target !== label) buka(false);
+  });
+
+  segarkan();
+  return segarkan;
+}
+
+const segarkanJabatan = hias(jabatan);
+const segarkanNama = hias(nama);
+jabatan.addEventListener("change", segarkanNama);
+
+$("lihat").addEventListener("click", e => {
+  const tersembunyi = sandi.type === "password";
+  sandi.type = tersembunyi ? "text" : "password";
+  e.target.textContent = tersembunyi ? "Tutup" : "Lihat";
+});
+
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!jabatan.value || !nama.value) {
+    pesan.className = "pesan";
+    pesan.textContent = "Pilih jabatan dan nama terlebih dahulu.";
+    return;
+  }
+  if (jabatan.value === "Administrator") {
+    try { localStorage.setItem("namaUser", JSON.stringify(nama.value)); } catch {}
+    location.href = "adminutama.html";
+    return;
+  }
+  pesan.className = "pesan ok";
+  pesan.textContent = "Data lengkap. Sistem login belum terhubung ke server.";
+});
+
+const warna = ["#2f6f9f", "#6aa7c9", "#3b8c88", "#8a7fb8", "#4a6fa5", "#d09a72"];
+warna.forEach((w, i) => {
+  const kotak = document.createElement("div");
+  kotak.style.backgroundColor = w;
+  const file = `layanan${i % 5 + 1}`;
+  kotak.style.backgroundImage = ["png", "jpeg", "jpg"].map(f => `url("${file}.${f}")`).join(",");
+  $("mosaik").appendChild(kotak);
+});
+</script>
+</body>
+</html>
